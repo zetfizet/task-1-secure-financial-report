@@ -13,8 +13,11 @@ router.post("/upload", upload.single("file"), async (req, res) => {
     const { algorithm, description, user } = req.body;
     const filePath = req.file.path;
 
-    const fileContent = fs.readFileSync(filePath, "utf8");
-    const { encrypted, time } = encryptData(fileContent, algorithm);
+    // Read the file as binary buffer, not utf8
+    const fileBuffer = fs.readFileSync(filePath);
+    const fileContentBase64 = fileBuffer.toString("base64");
+
+    const { encrypted, time } = encryptData(fileContentBase64, algorithm);
 
     const encryptedFile = new File({
       fileName: req.file.originalname,
@@ -67,12 +70,16 @@ router.post("/download", async (req, res) => {
     file.decryptionTime = time;
     await file.save();
 
-    res.json({
-      fileName: file.fileName,
-      decryptedContent: decrypted,
-      algorithm: file.algorithm,
-      decryptionTime: time,
+    // Convert base64 back to buffer
+    const fileBuffer = Buffer.from(decrypted, "base64");
+
+    // Send binary file for download
+    res.set({
+      "Content-Disposition": `attachment; filename="${file.fileName}"`,
+      "Content-Type": "application/octet-stream",
     });
+
+    res.send(fileBuffer);
   } catch (err) {
     res.status(500).json({ message: "Download failed", error: err.message });
   }

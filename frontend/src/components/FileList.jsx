@@ -26,7 +26,12 @@ export default function FileList({ files = [], onDownload, onShare }) {
                 <td className="p-2 border">{f.size}</td>
                 <td className="p-2 border">
                   <div className="flex gap-2">
-                    <button onClick={() => onDownload(f._id)} className="bg-green-600 text-white px-2 py-1 rounded">Download</button>
+                    <button
+                    onClick={() => onDownload(f._id, f.fileName)}
+                    className="bg-green-600 text-white px-2 py-1 rounded">
+                    Download
+                  </button>
+
                     <button onClick={() => onShare(f._id)} className="bg-purple-600 text-white px-2 py-1 rounded">Share</button>
                   </div>
                 </td>
