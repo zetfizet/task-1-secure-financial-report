@@ -26,21 +26,25 @@ export const encryptData = (data, algorithm) => {
 
 export const decryptData = (encryptedData, algorithm) => {
   const start = Date.now();
-  let decrypted;
+  let decryptedWords;
 
   switch (algorithm) {
     case "AES":
-      decrypted = CryptoJS.AES.decrypt(encryptedData, secretKey).toString(CryptoJS.enc.Utf8);
+      decryptedWords = CryptoJS.AES.decrypt(encryptedData, secretKey);
       break;
     case "DES":
-      decrypted = CryptoJS.DES.decrypt(encryptedData, secretKey).toString(CryptoJS.enc.Utf8);
+      decryptedWords = CryptoJS.DES.decrypt(encryptedData, secretKey);
       break;
     case "RC4":
-      decrypted = CryptoJS.RC4.decrypt(encryptedData, secretKey).toString(CryptoJS.enc.Utf8);
+      decryptedWords = CryptoJS.RC4.decrypt(encryptedData, secretKey);
       break;
     default:
       throw new Error("Unsupported algorithm");
   }
+
+  // convert WordArray -> base64 string -> buffer
+  const base64 = CryptoJS.enc.Base64.stringify(decryptedWords);
+  const decrypted = Buffer.from(base64, "base64");
 
   const time = Date.now() - start;
   return { decrypted, time };
